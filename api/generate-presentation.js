@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { renderPresentation } = require('./_lib.js');
+const { renderPresentation, checkYoutubeVideos } = require('./_lib.js');
 
 // Deterministische String-Templating-Funktion – KEIN Bedrock-Aufruf hier
 // (Bedrock wurde bereits in Schritt 3 für die Schulcard verwendet).
@@ -24,11 +24,12 @@ module.exports = async (req, res) => {
       contractPrice, contractEndDate, arProdCost, arMarketingCost, selectedProducts,
       keVideoId, vrVideoId, schulcardHtml,
     }, { embed: true });
+    await checkYoutubeVideos(html);
 
     res.json({ html });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 };
 

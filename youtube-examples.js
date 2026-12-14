@@ -4,16 +4,14 @@
 // daher kein automatischer Channel-Crawl. Deckt einen Großteil, aber nicht alle Videos ab
 // (YouTube-Pagination ließ sich ohne offizielle API nicht vollständig auslesen); bei Bedarf
 // später per YouTube Data API v3 vervollständigen/aktuell halten.
+// 2026-12-14: 16 Videos entfernt, die auf YouTube privat/nicht mehr abrufbar waren.
+// Zusätzlich prüft api/_lib.js (checkYoutubeVideos) vor jeder Vorschau/Veröffentlichung,
+// ob alle eingebetteten Videos öffentlich abrufbar sind.
 const KE_VIDEOS = [
   {
     "id": "d8BK-ZdEogM",
     "beruf": "Abiprogramm Vertrieb (Handelsfachwirt*in)",
     "unternehmen": "Lidl"
-  },
-  {
-    "id": "wPATrmF2xtU",
-    "beruf": "Anlagenmechaniker*in",
-    "unternehmen": "NEW AG"
   },
   {
     "id": "-s6oy_aw-IM",
@@ -29,11 +27,6 @@ const KE_VIDEOS = [
     "id": "g9jhbIA2dcs",
     "beruf": "Bankkauffrau*mann",
     "unternehmen": "Volksbank Kraichgau eG"
-  },
-  {
-    "id": "Z7pohiF6dFs",
-    "beruf": "Baugeräteführer*in",
-    "unternehmen": "STRABAG"
   },
   {
     "id": "ZPATaY-araQ",
@@ -84,11 +77,6 @@ const KE_VIDEOS = [
     "id": "4c5R9_Jp7mQ",
     "beruf": "Einzelhandelskaufleute",
     "unternehmen": "Galeria Kaufhof"
-  },
-  {
-    "id": "i6LAhHsbqvg",
-    "beruf": "Elektrobereich",
-    "unternehmen": "Hüttenwerke Krupp Mannesmann GmbH"
   },
   {
     "id": "oD1cFJVIJUQ",
@@ -236,11 +224,6 @@ const KE_VIDEOS = [
     "unternehmen": "ERGO Group AG"
   },
   {
-    "id": "sHdKMQb2id0",
-    "beruf": "Kaufmann*frau im Groß- und Außenhandelsmanagement",
-    "unternehmen": "KRAHN Chemie"
-  },
-  {
     "id": "AEKOoKTPti0",
     "beruf": "KFZ-Mechatroniker*in",
     "unternehmen": "Unternehmensgruppe KAHLE"
@@ -276,19 +259,9 @@ const KE_VIDEOS = [
     "unternehmen": "Berlin-Chemie"
   },
   {
-    "id": "AFpiRzr4X9E",
-    "beruf": "Medientechnolog*in",
-    "unternehmen": "Vogel Druck und Medienservice GmbH"
-  },
-  {
     "id": "wK0t1scyDk8",
     "beruf": "Medientechnolog*in Druck",
     "unternehmen": "Thüringer Papierwarenfabrik C. Schröter GmbH & Co KG"
-  },
-  {
-    "id": "0X_b2aTDx98",
-    "beruf": "Metallbereich",
-    "unternehmen": "Hüttenwerke Krupp Mannesmann GmbH"
   },
   {
     "id": "rjvC_xOI1ao",
@@ -336,11 +309,6 @@ const KE_VIDEOS = [
     "unternehmen": ""
   },
   {
-    "id": "Hl9QjdJZh-0",
-    "beruf": "Pflegefachkraft lernen",
-    "unternehmen": "Elisabeth von Thüringen-Akademie in Marburg"
-  },
-  {
     "id": "JL9YMXA1vIY",
     "beruf": "Polizeisekretär*in",
     "unternehmen": "Polizei Berlin"
@@ -364,11 +332,6 @@ const KE_VIDEOS = [
     "id": "YTlE7OZfxEE",
     "beruf": "Steuerfachangestelle*r",
     "unternehmen": "Consilia"
-  },
-  {
-    "id": "dMX_jYgcblc",
-    "beruf": "Straßenbauer*in",
-    "unternehmen": "STRABAG"
   },
   {
     "id": "TM98vsCY-k8",
@@ -529,11 +492,6 @@ const VR_VIDEOS = [
     "unternehmen": "Bayernwerk Netz GmbH"
   },
   {
-    "id": "5SyJae_sG5E",
-    "beruf": "Elektroniker*in für Betriebstechnik",
-    "unternehmen": "NEW AG"
-  },
-  {
     "id": "DAn0NBr6K-M",
     "beruf": "Elektroniker*in für Betriebstechnik",
     "unternehmen": "Siemens Mobility"
@@ -572,11 +530,6 @@ const VR_VIDEOS = [
     "id": "uoAYoYFWguo",
     "beruf": "Fachinformatiker*in",
     "unternehmen": "Finanz Informatik GmbH"
-  },
-  {
-    "id": "MOnK3G79kuw",
-    "beruf": "Fachinformatiker*in für Systemintegration",
-    "unternehmen": "Amazon"
   },
   {
     "id": "hdqGB48j64o",
@@ -624,24 +577,9 @@ const VR_VIDEOS = [
     "unternehmen": ""
   },
   {
-    "id": "SYqc0SbvSE8",
-    "beruf": "Geomatiker*in",
-    "unternehmen": "HVBG"
-  },
-  {
-    "id": "GN1Iz8RYO7k",
-    "beruf": "Gestalter*in für visuelles Marketing",
-    "unternehmen": "Peek & Cloppenburg"
-  },
-  {
     "id": "ilKTLAncl6I",
     "beruf": "Holzbearbeitungsmechaniker*in",
     "unternehmen": "DeSH (Deutsche Säge- und Holzindustrie Bundesverband e. V.)"
-  },
-  {
-    "id": "4285FlkBxTU",
-    "beruf": "Immobilienkaufleute",
-    "unternehmen": "Stadt und Land"
   },
   {
     "id": "Vos2irmffBc",
@@ -682,16 +620,6 @@ const VR_VIDEOS = [
     "id": "dcrHskyWzLc",
     "beruf": "Kaufleute im Einzelhandel",
     "unternehmen": "Deichmann"
-  },
-  {
-    "id": "xMRsgiTneIE",
-    "beruf": "Kaufleute im Einzelhandel",
-    "unternehmen": "Fressnapf"
-  },
-  {
-    "id": "pzewQXvypcg",
-    "beruf": "Kaufleute im Gesundheitswesen",
-    "unternehmen": "BARMER"
   },
   {
     "id": "PE65q6VOAFI",
@@ -832,11 +760,6 @@ const VR_VIDEOS = [
     "id": "TqgPk1mxZJs",
     "beruf": "Steuerfachangestellte*r in der Steuerberaterbranche",
     "unternehmen": ""
-  },
-  {
-    "id": "lFcBmFErcwg",
-    "beruf": "Straßenbauer*in",
-    "unternehmen": "STRABAG"
   },
   {
     "id": "otpwN4_r9fU",

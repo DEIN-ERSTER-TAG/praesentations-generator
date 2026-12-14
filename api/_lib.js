@@ -194,7 +194,35 @@ function injectPasswordGate(html, password) {
   return html.replace(/<body(\s[^>]*)?>/i, (m) => m + gate);
 }
 
+// Prüft alle im HTML eingebetteten YouTube-Videos über den öffentlichen
+// oEmbed-Endpunkt (kein API-Key nötig). Private/gelöschte Videos liefern
+// 401/403/404 – dann wird mit einer verständlichen Meldung abgebrochen, statt
+// beim Kunden "This video is private" zu zeigen. Ist YouTube selbst nicht
+// erreichbar (Netzwerkfehler, 5xx), wird NICHT blockiert.
+async function checkYoutubeVideos(html) {
+  const ids = [...new Set([...String(html).matchAll(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/g)].map(m => m[1]))];
+  const results = await Promise.all(ids.map(async id => {
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
+      return [401, 403, 404].includes(r.status) ? id : null;
+    } catch { return null; }
+  }));
+  const bad = results.filter(Boolean);
+  if (!bad.length) return;
+  let label = id => id;
+  try {
+    const { KE_VIDEOS, VR_VIDEOS } = require('../youtube-examples.js');
+    const all = [...KE_VIDEOS, ...VR_VIDEOS];
+    label = id => { const v = all.find(x => x.id === id); return v ? `${v.beruf} (${v.unternehmen || 'ohne Unternehmen'}, ${id})` : id; };
+  } catch { /* Liste optional */ }
+  const err = new Error('Dieses YouTube-Video ist privat oder nicht mehr verfügbar und würde beim Kunden nicht abspielen: '
+    + bad.map(label).join('; ') + '. Bitte im Schritt "Kundendaten" ein anderes Referenzvideo auswählen.');
+  err.statusCode = 422;
+  throw err;
+}
+
 module.exports = {
+  checkYoutubeVideos,
   TEMPLATES, PEOPLE,
   findTemplate, findPerson,
   slugify, extFromDataUrl, mimeFromExt,

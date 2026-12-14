@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const {
   findTemplate, findPerson, slugify, extFromDataUrl, renderPresentation,
-  generatePassword, injectPasswordGate,
+  generatePassword, injectPasswordGate, checkYoutubeVideos,
 } = require('./_lib.js');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
@@ -176,7 +176,9 @@ async function deployPresentation(input) {
 
   // index.html mit relativen Dateinamen (nicht data:-URIs) — die referenzierten
   // Dateien werden unten mit hochgeladen. Passwort-Gate schützt die Live-Domain.
-  const indexHtml = injectPasswordGate(renderPresentation(input, { embed: false }), password);
+  const rendered = renderPresentation(input, { embed: false });
+  await checkYoutubeVideos(rendered);
+  const indexHtml = injectPasswordGate(rendered, password);
 
   const contactExt = (path.extname(person.photo) || '.jpg').replace(/^\./, '');
   const logoExt = extFromDataUrl(logoBase64, 'png');
