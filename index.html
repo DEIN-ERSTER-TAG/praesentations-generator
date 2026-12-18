@@ -1845,6 +1845,71 @@ renderTemplateGrid();
 createYtCombo('comboKe', KE_VIDEOS, gCustomer.keVideoId, id => { gCustomer.keVideoId = id; });
 createYtCombo('comboVr', VR_VIDEOS, gCustomer.vrVideoId, id => { gCustomer.vrVideoId = id; });
 updateNextButtons();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// IMPORT AUS QUICK RESEARCH (SalesHelper)
+// Quick Research öffnet diese Seite mit ?import=quickresearch und schickt die Daten per
+// postMessage: Firmenname, Beruf, Stellenlink, Person, Logo und Fotos (als Data-URLs).
+// Alles bleibt danach normal bearbeitbar.
+// ═══════════════════════════════════════════════════════════════════════════════
+(function quickResearchImport() {
+  if (new URLSearchParams(location.search).get('import') !== 'quickresearch' || !window.opener) return;
+  const ALLOWED = ['https://det-saleshelper.vercel.app', 'http://localhost:5510'];
+  const isImg = v => typeof v === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(v) && v.length < 6e6;
+  const str = (v, max = 300) => typeof v === 'string' ? v.slice(0, max) : '';
+
+  function applyImport(d) {
+    const person = PEOPLE.find(p => p.id === d.personId);
+    if (person) selectPerson(person.id);
+    selectTemplate('neukunden-demo-b2b');
+
+    const company = str(d.companyName, 150);
+    document.getElementById('fCompanyName').value = company;
+    onCustomerInput();
+    if (isImg(d.logo)) setCompanyLogo(d.logo);
+
+    // Schulcard-Felder schon vorbelegen (Schritt 3)
+    document.getElementById('fCompanySc').value = company;
+    document.getElementById('fJob').value = str(d.jobTitle, 150);
+    const url = str(d.jobUrl, 500);
+    if (/^https?:\/\//.test(url)) document.getElementById('fUrl').value = url;
+    setTrainingType(d.trainingType === 'duales-studium' ? 'duales-studium' : 'ausbildung');
+    updateScProgress();
+
+    if (isImg(d.hero)) { gImages.hero = d.hero; addThumbB64('prevHero', d.hero, false, 'hero'); }
+    if (isImg(d.clothing)) { gImages.clothing = d.clothing; addThumbB64('prevClothing', d.clothing, false, 'clothing'); }
+    const story = (Array.isArray(d.story) ? d.story : []).filter(isImg).slice(0, 4);
+    if (story.length) {
+      gImages.story = [];
+      document.getElementById('prevStory').innerHTML = '';
+      story.forEach(b64 => { gImages.story.push(b64); addThumbB64('prevStory', b64, true, 'story'); });
+    }
+
+    if (person) { goToStep(1); goToStep(2); } else goToStep(1);
+    const banner = document.createElement('div');
+    banner.textContent = '✓ Aus Quick Research übernommen: ' + company + ' – bitte prüfen und ergänzen.';
+    banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#181818;color:#fff;padding:10px 18px;border-radius:10px;font:500 14px Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+    document.body.appendChild(banner);
+    setTimeout(() => banner.remove(), 6000);
+  }
+
+  let done = false;
+  window.addEventListener('message', e => {
+    if (done || !ALLOWED.includes(e.origin) || e.source !== window.opener) return;
+    const d = e.data;
+    if (!d || d.type !== 'qr-import') return;
+    done = true;
+    try { applyImport(d); } catch (err) { console.error('Quick-Research-Import fehlgeschlagen', err); }
+  });
+  // Bereitschaft melden – mehrmals, falls Quick Research die Fotos noch vorbereitet
+  let tries = 0;
+  const ping = () => {
+    if (done || tries++ > 30 || !window.opener) return;
+    ALLOWED.forEach(o => { try { window.opener.postMessage({ type: 'qr-ready' }, o); } catch (_) {} });
+    setTimeout(ping, 1000);
+  };
+  ping();
+})();
 </script>
 </body>
 </html>
