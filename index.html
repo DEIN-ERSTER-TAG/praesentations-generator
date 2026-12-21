@@ -1876,6 +1876,16 @@ updateNextButtons();
     setTrainingType(d.trainingType === 'duales-studium' ? 'duales-studium' : 'ausbildung');
     updateScProgress();
 
+    // Passende #kurzerklärt- und 360°-Videos vorauswählen (nur IDs aus den eigenen Listen)
+    if (typeof d.keVideoId === 'string' && KE_VIDEOS.some(v => v.id === d.keVideoId)) {
+      gCustomer.keVideoId = d.keVideoId;
+      createYtCombo('comboKe', KE_VIDEOS, gCustomer.keVideoId, id => { gCustomer.keVideoId = id; });
+    }
+    if (typeof d.vrVideoId === 'string' && VR_VIDEOS.some(v => v.id === d.vrVideoId)) {
+      gCustomer.vrVideoId = d.vrVideoId;
+      createYtCombo('comboVr', VR_VIDEOS, gCustomer.vrVideoId, id => { gCustomer.vrVideoId = id; });
+    }
+
     if (isImg(d.hero)) { gImages.hero = d.hero; addThumbB64('prevHero', d.hero, false, 'hero'); }
     if (isImg(d.clothing)) { gImages.clothing = d.clothing; addThumbB64('prevClothing', d.clothing, false, 'clothing'); }
     const story = (Array.isArray(d.story) ? d.story : []).filter(isImg).slice(0, 4);

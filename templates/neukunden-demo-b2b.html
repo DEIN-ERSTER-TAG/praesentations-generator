@@ -415,16 +415,20 @@
     .price-panel {
       background: var(--brand);
       border-radius: 24px;
-      padding: 20px 22px 18px;
-      flex: 1;
-      min-height: 0;
+      padding: 18px 22px 18px;
+      flex: 0 0 auto;
+      position: relative;
       display: flex;
       flex-direction: column;
     }
+    /* Gebietsauswahl oben rechts, auf einer Linie mit "Basis" / "Optionale Upgrades" */
     .price-panel-head {
+      position: absolute;
+      top: 14px;
+      right: 22px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       margin-bottom: 12px;
       flex-shrink: 0;
     }
@@ -444,19 +448,28 @@
     }
     .price-cards {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      flex: 1;
-      min-height: 0;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .price-group { display: flex; flex-direction: column; min-width: 0; }
+    .price-group-label {
+      color: white; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; opacity: 0.9; margin-bottom: 8px;
+      min-height: 30px; display: flex; align-items: center; padding-right: 8px;
+    }
+    .price-group-cards { display: grid; gap: 16px; flex: 1; }
+    .price-plus {
+      align-self: center; color: white; font-size: 40px; font-weight: 300;
+      line-height: 1; padding-top: 20px;
     }
     .price-card {
       background: #f2f2f2;
       border-radius: 16px;
-      padding: 24px 22px;
+      padding: 22px 22px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 0;
+      flex: 1;
     }
     .price-card-badge {
       display: inline-block;
@@ -482,15 +495,32 @@
       border-top: 1px solid rgba(24,24,24,0.12);
     }
     .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-    .price-row-label { font-size: 11px; font-weight: 600; color: rgba(24,24,24,0.6); }
-    .price-row-value { font-size: 14px; font-weight: 700; color: var(--dark); }
+    .price-row-label { font-size: 11px; font-weight: 600; color: rgba(24,24,24,0.6); min-width: 0; }
+    .price-row-value { font-size: 14px; font-weight: 700; color: var(--dark); white-space: nowrap; flex-shrink: 0; }
+    .price-total-note { display: block; white-space: nowrap; font-size: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; color: rgba(24,24,24,0.55); margin-top: 2px; }
     .price-row.total {
       background: white;
       border-radius: 10px;
       padding: 10px 12px;
       margin: 2px 0;
     }
+    .price-row.total { align-items: center; }
     .price-row.total .price-row-label { font-weight: 700; color: var(--dark); text-transform: uppercase; letter-spacing: 0.03em; font-size: 10px; }
+
+    /* Niedrige Bildschirme bzw. Browser-Zoom: kompakter statt überlaufen */
+    @media (max-height: 700px) {
+      .slide-inner { padding-top: 26px; padding-bottom: 76px; }
+      .slide-logo-sm { margin-bottom: 16px; }
+      .slide-h1 { margin-bottom: 12px; }
+      .price-panel { padding: 12px 16px 14px; }
+      .price-panel-head { top: 10px; right: 16px; }
+      .price-gebiet-select { padding: 7px 34px 7px 14px; }
+      .price-card { padding: 14px 16px; }
+      .price-card-subtitle { margin-bottom: 10px; }
+      .price-card-prices { gap: 7px; padding-top: 10px; }
+      .price-row.total { padding: 8px 10px; }
+      .price-row-value.big { font-size: 17px; }
+    }
     .price-row-value.big { font-size: 19px; font-weight: 800; }
 
     /* ── ANIMATION ── */
@@ -768,8 +798,8 @@
       <p style="font-size:15px;color:rgba(24,24,24,0.6);line-height:1.5;margin-top:-10px;margin-bottom:20px;">Schulen holen sich die spannendste Berufsmesse direkt in ihre Klassenzimmer. Kostenlos für 7 Tage.</p>
 
       <!-- Ansicht A: Medienbox-Foto + Button (Default) -->
-      <div id="medienbox-intro" style="display:flex;gap:36px;align-items:center;flex:1;min-height:0;">
-        <div style="flex:0 1 600px;max-height:400px;aspect-ratio:1024/692;border-radius:20px;overflow:hidden;">
+      <div id="medienbox-intro" style="display:flex;gap:36px;align-items:safe center;flex:1;min-height:180px;">
+        <div style="flex:0 1 auto;height:100%;max-height:400px;max-width:600px;aspect-ratio:1024/692;border-radius:20px;overflow:hidden;">
           <img src="Dein-Erster-Tag-Medienbox-1024x692.webp" alt="Die DET-Medienbox mit VR-Brillen und BerUFO" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         <div style="flex:0 0 auto;max-width:220px;">
@@ -838,7 +868,7 @@
             </div>
           </div>
 
-          <div class="mb-kachel" onclick="playFacade(this.querySelector('.mb-kachel-media'), 'OZZjn3BEouU')" style="cursor:pointer;">
+          <div class="mb-kachel" data-product="vr" onclick="playFacade(this.querySelector('.mb-kachel-media'), 'OZZjn3BEouU')" style="cursor:pointer;">
             <div class="mb-kachel-media">
               <span class="mb-kachel-badge">Station 4</span>
               <img src="VR Magic.png" alt="360° erleben" />
@@ -852,7 +882,7 @@
 
           <div class="mb-kachel">
             <div class="mb-kachel-media">
-              <span class="mb-kachel-badge">✦ Neu</span>
+              <span class="mb-kachel-badge">Station 5</span>
               <video src="AR.mp4" preload="metadata" muted loop playsinline></video>
             </div>
             <div class="mb-kachel-body">
@@ -1104,7 +1134,6 @@
 
       <div class="price-panel">
         <div class="price-panel-head">
-          <span style="color:white;font-size:13px;font-weight:600;opacity:0.9;">Vermarktungsgebiet</span>
           <select id="pricing-gebiet" class="price-gebiet-select" onchange="renderPricingCards()">
             <option value="regional">Regional (50 km)</option>
             <option value="bundesland">Bundesland</option>
@@ -1351,14 +1380,12 @@ function renderPricingCards() {
   const g = document.getElementById('pricing-gebiet').value;
   const wrap = document.getElementById('price-cards');
   const formats = PRICE_FORMATS.filter(f => SELECTED_PRODUCTS.includes(f.key));
-  wrap.style.gridTemplateColumns = `repeat(${formats.length}, 1fr)`;
-  wrap.innerHTML = formats.map(f => {
+  const card = f => {
     const jahrespreis = PRICES.schulcard[g] + (f.addon ? PRICES.addon[g] : 0);
     const prod = f.prodKey ? PRICES.prod[f.prodKey] : 0;
     const erstjahr = jahrespreis + prod;
     return `
       <div class="price-card">
-        <span class="price-card-badge${f.badge ? ' show' : ''}">NEU</span>
         <h2 class="price-card-title">${f.title}</h2>
         <p class="price-card-subtitle">inkl. Schulprogramm</p>
         <div class="price-card-prices">
@@ -1371,7 +1398,7 @@ function renderPricingCards() {
             <span class="price-row-value">${prod > 0 ? fmt(prod) : 'keine'}</span>
           </div>
           <div class="price-row total">
-            <span class="price-row-label">Gesamt 1. Jahr</span>
+            <span class="price-row-label">Gesamt 1. Jahr${f.addon ? '<span class="price-total-note">(inkl. Sprachnachricht)</span>' : ''}</span>
             <span class="price-row-value big">${fmt(erstjahr)}</span>
           </div>
           <div class="price-row">
@@ -1380,7 +1407,22 @@ function renderPricingCards() {
           </div>
         </div>
       </div>`;
-  }).join('');
+  };
+  // Sprachnachricht = Basis, die übrigen Formate = optionale Upgrades (Preise inkl. Basis)
+  const base = formats.filter(f => !f.addon);
+  const upgrades = formats.filter(f => f.addon);
+  const group = (label, list) => `
+    <div class="price-group">
+      <div class="price-group-label">${label}</div>
+      <div class="price-group-cards" style="grid-template-columns:repeat(${list.length}, 1fr)">${list.map(card).join('')}</div>
+    </div>`;
+  if (base.length && upgrades.length) {
+    wrap.style.gridTemplateColumns = `${base.length}fr auto ${upgrades.length}fr`;
+    wrap.innerHTML = group('Basis', base) + '<div class="price-plus">+</div>' + group('Optionale Upgrades', upgrades);
+  } else {
+    wrap.style.gridTemplateColumns = '1fr';
+    wrap.innerHTML = group(base.length ? 'Basis' : 'Optionale Upgrades', formats);
+  }
 }
 
 // ── SCHULSUCHE ───────────────────────────────────
@@ -1393,8 +1435,54 @@ function searchSchulen() {
   window.open(`https://www.deinerstertag.de/schulsuche/?plz=${encodeURIComponent(plz)}&radius=${radius}`, '_blank');
 }
 
+// ── MEDIENBOX-STATIONEN NACH PRODUKTAUSWAHL ─────
+// Ohne 360°-Rundgang entfällt die VR-Station, die übrigen werden fortlaufend nummeriert.
+function applyMedienboxStationen() {
+  document.querySelectorAll('.mb-kachel[data-product]').forEach(k => {
+    k.style.display = SELECTED_PRODUCTS.includes(k.dataset.product) ? '' : 'none';
+  });
+  const visible = [...document.querySelectorAll('.mb-kachel')].filter(k => k.style.display !== 'none');
+  visible.forEach((k, i) => { const b = k.querySelector('.mb-kachel-badge'); if (b) b.textContent = 'Station ' + (i + 1); });
+  const row = document.querySelector('.mb-kachel-row');
+  if (row) row.style.gridAutoColumns = `minmax(200px, calc((100% - ${visible.length - 1} * 20px) / ${visible.length}))`;
+  document.querySelectorAll('.mb-station-count').forEach(el => { el.textContent = visible.length; });
+  document.querySelectorAll('.mb-vr-mention').forEach(el => { el.style.display = SELECTED_PRODUCTS.includes('vr') ? '' : 'none'; });
+}
+
+// ── YOUTUBE OHNE HERKUNFTSANGABE (Fehler 153) ────
+// Als Datei (file:) oder über blob: geöffnet, schickt der Browser YouTube keine Herkunft mit,
+// und YouTube verweigert die Wiedergabe ("Error 153"). Dann statt des Players ein Vorschaubild,
+// das das Video auf YouTube öffnet.
+(function youtubeFallback() {
+  let proto = location.protocol;
+  try {
+    let w = window;
+    while (w.location.href === 'about:srcdoc' && w.parent !== w) w = w.parent; // Vorschau: Herkunft = Elternseite
+    proto = w.location.protocol;
+  } catch (e) { /* fremde Elternseite: eigene Herkunft nehmen */ }
+  if (/^https?:$/.test(proto)) return;
+  const swap = frame => {
+    const m = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/.exec(frame.getAttribute('src') || '');
+    if (!m) return;
+    const a = document.createElement('a');
+    a.href = 'https://www.youtube.com/watch?v=' + m[1];
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = 'Video auf YouTube ansehen';
+    a.style.cssText = 'position:relative;display:block;width:100%;height:100%;background:#000 url(https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg) center/cover no-repeat;';
+    a.innerHTML = '<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:#f00;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span style="position:absolute;left:12px;bottom:10px;color:#fff;font:600 12px Roboto,sans-serif;background:rgba(0,0,0,.55);padding:4px 9px;border-radius:6px;">Auf YouTube ansehen</span>';
+    frame.replaceWith(a);
+  };
+  const scan = root => root.querySelectorAll && root.querySelectorAll('iframe').forEach(swap);
+  scan(document);
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
+    if (n.tagName === 'IFRAME') swap(n); else scan(n);
+  }))).observe(document.body, { childList: true, subtree: true });
+})();
+
 // Init
 applyProductSelection();
+applyMedienboxStationen();
 selectMedium('sn', document.querySelector('.medium-tile[data-medium="sn"]'));
 renderPricingCards();
 goTo(0);
