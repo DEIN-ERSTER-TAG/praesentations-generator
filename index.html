@@ -98,6 +98,13 @@ textarea:focus{border-color:var(--yellow)}
 .thumb-rm{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#ff4444;color:#fff;font-size:10px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .thumbs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;justify-content:center}
 .thumb{width:50px;height:50px;border-radius:5px;object-fit:cover;border:2px solid #e8e8e8}
+.thumb-wrap[draggable=true]{cursor:grab}
+.thumb-wrap.dragging{opacity:.4}
+.thumbs-tip{font-size:11px;color:#999;margin-top:8px;text-align:center}
+.result-actions.result-after{display:none;margin-top:16px}
+.result-actions.result-after.show{display:flex}
+.result-retry{display:none;margin-top:16px}
+.result-retry.show{display:block}
 
 .paste-banner{display:none;background:var(--yellow);padding:10px 16px;font-size:12px;font-weight:700;color:var(--dark);align-items:center;gap:8px;position:sticky;top:0;z-index:50;border-bottom:2px solid #d4a800}
 .paste-banner.show{display:flex}
@@ -389,6 +396,7 @@ input.v-invalid{border-color:#ef4444}
             </div>
             <div class="thumbs" id="prevClothing"></div>
           </div>
+          <div class="thumbs-tip">Tipp: Fotos lassen sich per Drag and Drop in ein anderes Feld ziehen.</div>
         </div>
 
         <div class="sb-section">
@@ -442,26 +450,25 @@ input.v-invalid{border-color:#ef4444}
   <!-- ══════════════ STEP 4 – GENERIEREN → ERGEBNIS ══════════════ -->
   <div class="step-panel" data-step="4">
     <div class="wiz-container">
-      <div class="wiz-h1">Fertig!</div>
-      <div class="wiz-sub">Lade die Präsentation herunter oder veröffentliche sie direkt live mit eigener Domain.</div>
+      <div class="wiz-h1" id="resultTitle">Wird veröffentlicht …</div>
+      <div class="wiz-sub" id="resultSub">Die Präsentation wird mit passwortgeschützter Domain live geschaltet.</div>
 
       <div class="result-box">
-        <div class="result-actions">
-          <div class="result-action-col">
-            <button class="btn-download" onclick="downloadFinal()">⬇ Schritt 1: HTML herunterladen</button>
-            <div class="result-hint">Als Backup, das (z.B. auf Reisen) auch offline funktioniert. Enthält alle Fotos, aber keine Videos.</div>
-          </div>
-          <div class="result-action-col">
-            <button class="btn-deploy" id="btnDeploy" onclick="deployFinal()">🚀 Schritt 2: Live veröffentlichen</button>
-            <div class="result-hint">Du erhältst eine passwortgeschützte Domain, die du bei der Demo nutzt und danach den Kund*innen zusendest.</div>
-          </div>
-        </div>
         <div class="deploy-result" id="deployResult">
           <span>✅ Live unter:</span>
           <a id="deployUrl" href="#" target="_blank">–</a>
           <span id="deployPwWrap">· Passwort: <strong id="deployPw">–</strong></span>
           <button class="copy-btn" onclick="copyDeployBlock()">📋 Für E-Mail kopieren</button>
           <div class="result-hint" style="width:100%">Kann auch nach Live-Schaltung noch 1–2 Minuten dauern, bis die Domain wirklich online ist.</div>
+        </div>
+        <div class="result-actions result-after" id="resultAfter">
+          <div class="result-action-col">
+            <button class="btn-download" onclick="downloadFinal()">⬇ Zusätzlich als HTML herunterladen</button>
+            <div class="result-hint">Als Backup, das (z.B. auf Reisen) auch offline funktioniert. Enthält alle Fotos, aber keine Videos.</div>
+          </div>
+        </div>
+        <div class="result-retry" id="resultRetry">
+          <button class="btn-deploy" id="btnDeploy" onclick="deployFinal()">🚀 Erneut veröffentlichen</button>
         </div>
         <div class="err" id="errBox4"></div>
       </div>
@@ -579,7 +586,7 @@ function goToStep(n) {
     document.getElementById('fCompanySc').value = gCustomer.companyName || '';
     updateScProgress();
   }
-  if (n === 4 && !gFinalHtml) runGenerateStep4();
+  if (n === 4) runStep4();
 }
 
 // ── STEP 0: PERSON ───────────────────────────────────────────────────────────────
@@ -860,6 +867,35 @@ function addThumbB64(previewId, b64, append, zone) {
   const rm = document.createElement('button'); rm.className = 'thumb-rm'; rm.title = 'Bild entfernen'; rm.textContent = '✕';
   rm.onclick = (ev) => { ev.stopPropagation(); removeImage(zone, wrap); };
   wrap.appendChild(img); wrap.appendChild(rm); p.appendChild(wrap);
+  // Fotos lassen sich per Drag and Drop in ein anderes Foto-Feld verschieben
+  if (zone === 'hero' || zone === 'story' || zone === 'clothing') {
+    wrap.draggable = true;
+    wrap.title = 'In ein anderes Foto-Feld ziehen';
+    img.draggable = false;
+    wrap.addEventListener('dragstart', e => {
+      gDragThumb = { zone, wrap, src: b64 };
+      wrap.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'det-foto');
+    });
+    wrap.addEventListener('dragend', () => { wrap.classList.remove('dragging'); gDragThumb = null; });
+  }
+}
+
+let gDragThumb = null;
+const FOTO_ZONE_BY_INPUT = { fHero: 'hero', fStory: 'story', fClothing: 'clothing' };
+// Verschiebt ein Foto in ein anderes Feld. Ist das Ziel ein Einzelfeld (Titel/Kleidung) und schon
+// belegt, wandert dessen Foto zurück ins Ausgangsfeld (Tausch).
+function moveThumb(drag, target) {
+  if (!drag || drag.zone === target) return;
+  if (target === 'story' && (gImages.story || []).length >= 4) {
+    alert('Es sind schon 4 Arbeitsumfeld-Fotos drin. Bitte zuerst eins entfernen.');
+    return;
+  }
+  const verdraengt = target === 'hero' ? gImages.hero : target === 'clothing' ? gImages.clothing : '';
+  removeImage(drag.zone, drag.wrap);
+  applyPaste(target, drag.src);
+  if (verdraengt) applyPaste(drag.zone, verdraengt);
 }
 function removeImage(zone, wrapEl) {
   wrapEl.remove();
@@ -1709,36 +1745,60 @@ function qBtnClick(){
 // ═══════════════════════════════════════════════════════════════════════════════
 // STEP 4: GENERIEREN → ERGEBNIS
 // ═══════════════════════════════════════════════════════════════════════════════
-async function runGenerateStep4() {
+// Daten für Erstellung und Veröffentlichung (immer aktueller Stand)
+function praesentationsDaten() {
+  gSchulcardHtmlFinal = renderSchulcard(gData, gImages);
+  return {
+    templateId: gTemplateId,
+    companyName: gCustomer.companyName,
+    contactPersonId: gPerson.id,
+    logoBase64: gCustomer.logoBase64,
+    contractPrice: gCustomer.contractPrice,
+    contractEndDate: gCustomer.contractEndDate,
+    arProdCost: gCustomer.arProdCost,
+    arMarketingCost: gCustomer.arMarketingCost,
+    selectedProducts: gCustomer.selectedProducts,
+    keVideoId: gCustomer.keVideoId,
+    vrVideoId: gCustomer.vrVideoId,
+    schulcardHtml: gSchulcardHtmlFinal,
+  };
+}
+
+async function runGenerateStep4(body) {
+  const resp = await fetch('/api/generate-presentation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+  });
+  const result = await resp.json();
+  if (!resp.ok) throw new Error(result.error || 'Serverfehler');
+  gFinalHtml = result.html;
+}
+
+// Schritt 5: sofort veröffentlichen. Unveränderte Präsentation wird nicht doppelt veröffentlicht.
+let gDeployedKey = null;
+let gStep4Running = false;
+async function datenSchluessel(text) {
+  const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function runStep4() {
+  if (gStep4Running) return;
+  gStep4Running = true;
   hideErr4();
-  showLoading('Präsentation wird zusammengestellt…', false);
   try {
-    gSchulcardHtmlFinal = renderSchulcard(gData, gImages);
-    const resp = await fetch('/api/generate-presentation', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        templateId: gTemplateId,
-        companyName: gCustomer.companyName,
-        contactPersonId: gPerson.id,
-        logoBase64: gCustomer.logoBase64,
-        contractPrice: gCustomer.contractPrice,
-        contractEndDate: gCustomer.contractEndDate,
-        arProdCost: gCustomer.arProdCost,
-        arMarketingCost: gCustomer.arMarketingCost,
-        selectedProducts: gCustomer.selectedProducts,
-        keVideoId: gCustomer.keVideoId,
-        vrVideoId: gCustomer.vrVideoId,
-        schulcardHtml: gSchulcardHtmlFinal,
-      })
-    });
-    const result = await resp.json();
-    if (!resp.ok) throw new Error(result.error || 'Serverfehler');
-    gFinalHtml = result.html;
-  } catch (e) {
-    showErr4(e.message);
+    const body = JSON.stringify(praesentationsDaten());
+    const key = await datenSchluessel(body);
+    if (key === gDeployedKey && document.getElementById('deployResult').classList.contains('show')) return;
+    gFinalHtml = null;
+    document.getElementById('deployResult').classList.remove('show');
+    document.getElementById('resultAfter').classList.remove('show');
+    document.getElementById('resultRetry').classList.remove('show');
+    document.getElementById('resultTitle').textContent = 'Wird veröffentlicht …';
+    document.getElementById('resultSub').textContent = 'Die Präsentation wird mit passwortgeschützter Domain live geschaltet.';
+    await deployFinal(body, key);
   } finally {
-    hideLoading();
+    gStep4Running = false;
   }
 }
 
@@ -1750,8 +1810,13 @@ function slugifyClient(name) {
     .replace(/^-+|-+$/g, '') || 'praesentation';
 }
 
-function downloadFinal() {
-  if (!gFinalHtml) { showErr4('Bitte warten, die Präsentation wird noch erstellt.'); return; }
+async function downloadFinal() {
+  if (!gFinalHtml) {
+    showLoading('HTML wird erstellt …', false);
+    try { await runGenerateStep4(JSON.stringify(praesentationsDaten())); }
+    catch (e) { showErr4(e.message); return; }
+    finally { hideLoading(); }
+  }
   const blob = new Blob([gFinalHtml], { type: 'text/html;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1759,32 +1824,27 @@ function downloadFinal() {
   a.click();
 }
 
-async function deployFinal() {
+async function deployFinal(body, key) {
   hideErr4();
   const btn = document.getElementById('btnDeploy');
   btn.disabled = true;
-  showLoading('Live-Version wird veröffentlicht … (kann bis zu 30 Sekunden dauern)', false);
+  if (!body) { body = JSON.stringify(praesentationsDaten()); key = await datenSchluessel(body); }
+  showLoading('Präsentation wird live veröffentlicht … (kann bis zu 30 Sekunden dauern)', false);
   try {
     const resp = await fetch('/api/deploy-presentation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        templateId: gTemplateId,
-        companyName: gCustomer.companyName,
-        contactPersonId: gPerson.id,
-        logoBase64: gCustomer.logoBase64,
-        contractPrice: gCustomer.contractPrice,
-        contractEndDate: gCustomer.contractEndDate,
-        arProdCost: gCustomer.arProdCost,
-        arMarketingCost: gCustomer.arMarketingCost,
-        selectedProducts: gCustomer.selectedProducts,
-        keVideoId: gCustomer.keVideoId,
-        vrVideoId: gCustomer.vrVideoId,
-        schulcardHtml: gSchulcardHtmlFinal,
-      })
+      body,
     });
     const result = await resp.json();
     if (!resp.ok) throw new Error(result.error || 'Serverfehler');
+    gDeployedKey = key;
+    document.getElementById('resultTitle').textContent = 'Fertig! Deine Präsentation ist live.';
+    document.getElementById('resultSub').textContent = 'Link und Passwort kannst du direkt für die E-Mail kopieren.';
+    document.getElementById('resultAfter').classList.add('show');
+    document.getElementById('resultRetry').classList.remove('show');
+    // HTML für den Download im Hintergrund erstellen
+    runGenerateStep4(body).catch(e => console.warn('HTML-Download vorbereiten:', e));
     const box = document.getElementById('deployResult');
     const link = document.getElementById('deployUrl');
     link.href = result.url;
@@ -1800,6 +1860,9 @@ async function deployFinal() {
     box.classList.add('show');
   } catch (e) {
     showErr4(e.message);
+    document.getElementById('resultTitle').textContent = 'Veröffentlichung fehlgeschlagen';
+    document.getElementById('resultSub').textContent = 'Bitte erneut versuchen. Wenn es wieder nicht klappt, Fehlermeldung an Robert schicken.';
+    document.getElementById('resultRetry').classList.add('show');
   } finally {
     hideLoading();
     btn.disabled = false;
@@ -1826,6 +1889,12 @@ function enableDragDrop(zoneEl) {
     e.preventDefault();
     depth = 0;
     zoneEl.classList.remove('drag-over');
+    if (gDragThumb) {
+      const target = FOTO_ZONE_BY_INPUT[input.id];
+      if (target) moveThumb(gDragThumb, target);
+      gDragThumb = null;
+      return;
+    }
     const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
     if (!files.length) return;
     const dt = new DataTransfer();
@@ -1855,6 +1924,21 @@ updateNextButtons();
 (function quickResearchImport() {
   if (new URLSearchParams(location.search).get('import') !== 'quickresearch' || !window.opener) return;
   const ALLOWED = ['https://det-saleshelper.vercel.app', 'http://localhost:5510'];
+  // Ladebildschirm, solange Quick Research Fotos, Logo und Videos vorbereitet
+  const titel = text => 'Übernahme aus Quick Research: ' + text;
+  showLoading(titel('Daten werden vorbereitet …'), false);
+  const zeitlimit = setTimeout(() => {
+    if (done) return;
+    hideLoading();
+    zeigeBanner('Aus Quick Research kamen keine Daten an. Bitte dort erneut auf „In Präsentation übernehmen“ klicken.', true);
+  }, 120000);
+  function zeigeBanner(text, fehler) {
+    const banner = document.createElement('div');
+    banner.textContent = text;
+    banner.style.cssText = `position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(720px,92vw);background:${fehler ? '#c62828' : '#181818'};color:#fff;padding:10px 18px;border-radius:10px;font:500 14px Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)`;
+    document.body.appendChild(banner);
+    setTimeout(() => banner.remove(), fehler ? 15000 : 9000);
+  }
   const isImg = v => typeof v === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(v) && v.length < 6e6;
   const str = (v, max = 300) => typeof v === 'string' ? v.slice(0, max) : '';
 
@@ -1896,25 +1980,26 @@ updateNextButtons();
     }
 
     if (person) { goToStep(1); goToStep(2); } else goToStep(1);
-    const banner = document.createElement('div');
-    banner.textContent = '✓ Aus Quick Research übernommen: ' + company + ' – bitte prüfen und ergänzen.';
-    banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#181818;color:#fff;padding:10px 18px;border-radius:10px;font:500 14px Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';
-    document.body.appendChild(banner);
-    setTimeout(() => banner.remove(), 6000);
+    const fehlend = (Array.isArray(d.fehlend) ? d.fehlend : []).map(x => str(x, 60)).filter(Boolean);
+    zeigeBanner('✓ Aus Quick Research übernommen: ' + company + ' – bitte prüfen und ergänzen.'
+      + (fehlend.length ? ' Zum Beruf passend fehlt noch: ' + fehlend.join(', ') + '.' : ''), false);
   }
 
   let done = false;
   window.addEventListener('message', e => {
     if (done || !ALLOWED.includes(e.origin) || e.source !== window.opener) return;
     const d = e.data;
+    if (d && d.type === 'qr-progress') { document.getElementById('ovTitle').textContent = titel(str(d.text, 160)); return; }
     if (!d || d.type !== 'qr-import') return;
     done = true;
-    try { applyImport(d); } catch (err) { console.error('Quick-Research-Import fehlgeschlagen', err); }
+    clearTimeout(zeitlimit);
+    hideLoading();
+    try { applyImport(d); } catch (err) { console.error('Quick-Research-Import fehlgeschlagen', err); zeigeBanner('Übernahme aus Quick Research fehlgeschlagen – bitte erneut versuchen.', true); }
   });
   // Bereitschaft melden – mehrmals, falls Quick Research die Fotos noch vorbereitet
   let tries = 0;
   const ping = () => {
-    if (done || tries++ > 30 || !window.opener) return;
+    if (done || tries++ > 120 || !window.opener) return;
     ALLOWED.forEach(o => { try { window.opener.postMessage({ type: 'qr-ready' }, o); } catch (_) {} });
     setTimeout(ping, 1000);
   };
