@@ -804,8 +804,8 @@
 
       <!-- Ansicht A: Medienbox-Foto + Button (Default) -->
       <div id="medienbox-intro" style="display:flex;gap:36px;align-items:safe center;flex:1;min-height:180px;">
-        <div style="flex:0 1 auto;height:100%;max-height:400px;max-width:600px;aspect-ratio:1024/692;border-radius:20px;overflow:hidden;">
-          <img src="Dein-Erster-Tag-Medienbox-1024x692.webp" alt="Die DET-Medienbox mit VR-Brillen und BerUFO" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <div style="flex:0 1 auto;height:100%;max-height:400px;max-width:560px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;">
+          <img class="mb-foto" src="Medienbox-mit-VR.jpg" alt="Die DET-Medienbox mit VR-Brillen und BerUFO" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         <div style="flex:0 0 auto;max-width:220px;">
           <button class="cta-btn" onclick="showMedienboxStationen()">
@@ -1452,6 +1452,8 @@ function applyMedienboxStationen() {
   if (row) row.style.gridAutoColumns = `minmax(200px, calc((100% - ${visible.length - 1} * 20px) / ${visible.length}))`;
   document.querySelectorAll('.mb-station-count').forEach(el => { el.textContent = visible.length; });
   document.querySelectorAll('.mb-vr-mention').forEach(el => { el.style.display = SELECTED_PRODUCTS.includes('vr') ? '' : 'none'; });
+  // Medienbox-Foto: mit VR-Brillen nur, wenn der 360°-Rundgang gewählt ist
+  document.querySelectorAll('img.mb-foto').forEach(img => { img.src = SELECTED_PRODUCTS.includes('vr') ? 'Medienbox-mit-VR.jpg' : 'Medienbox-ohne-VR.jpg'; });
 }
 
 // ── YOUTUBE OHNE HERKUNFTSANGABE (Fehler 153) ────
